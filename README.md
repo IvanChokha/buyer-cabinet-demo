@@ -39,20 +39,3 @@ npm start
 ## Проверки
 
 `npm test` проверяет три сценария, состав исходных позиций, расчёт суммы, отличие неизвестной цены от нуля и путь к PDF. В Chromium дополнительно проверены переключение сценариев, скачивание файла с побайтным сравнением с оригиналом и отсутствие горизонтального переполнения на ширинах 320–1440 px. Локальный браузерный прогон выполнялся из подкаталога, как при размещении на GitHub Pages.
-
-## Публикация на GitHub Pages
-
-1. Создайте пустой **публичный** GitHub-репозиторий, например `buyer-cabinet-demo`, чтобы проверяющий мог открыть и код, и демо без авторизации.
-2. Из корня проекта выполните команды, подставив HTTPS-адрес репозитория. Команда `git init` нужна только если Git ещё не инициализирован:
-
-   ```sh
-   git init -b main
-   git add .github/workflows/pages.yml .gitignore README.md package.json index.html styles.css mark.svg src scripts test materials/order.json materials/invoice-demo.pdf
-   git commit -m "Build buyer cabinet prototype"
-   git remote add origin https://github.com/OWNER/buyer-cabinet-demo.git
-   git push -u origin main
-   ```
-
-3. В репозитории откройте **Settings → Pages → Build and deployment → Source → GitHub Actions**. Если первый запуск успел завершиться ошибкой до выбора источника, запустите **Actions → Deploy to GitHub Pages → Run workflow** на ветке `main`.
-4. [Workflow](.github/workflows/pages.yml) проверит код, соберёт `dist/` и опубликует только файлы сайта. Скопируйте HTTPS-ссылку из **Settings → Pages**, откройте её в приватном окне и проверьте скачивание PDF. Для типового репозитория ссылка выглядит как `https://OWNER.github.io/buyer-cabinet-demo/`.
-5. В форму сдачи добавьте фактический URL демо и ссылку на GitHub-репозиторий. Последующие изменения в `main` запускают публикацию автоматически.
