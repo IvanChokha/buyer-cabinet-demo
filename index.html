@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6fa">
+  <meta name="description" content="Учебный кабинет покупателя: статус заявки, подобранные товары и счёт.">
+  <title>Заявка · Кабинет покупателя</title>
+  <link rel="icon" href="./mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./src/app.mjs"></script>
+</head>
+<body>
+  <svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M13 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9l-6-6Z M13 3v6h6M8.5 13h7m-7 4h7"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M5 16v4h14v-4"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21h16M6 21V3h12v18M10 7h.01M14 7h.01M10 11h.01M14 11h.01M10 15h.01M14 15h.01m-4 6v-3h4v3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h7m4 0h5M4 17h3m4 0h9"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main">К содержанию</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <div class="brand"><img src="./mark.svg" alt="" width="36" height="36"><span>Кабинет покупателя</span></div>
+      <span class="demo-badge"><span class="dot"></span> Учебный режим</span>
+    </div>
+  </header>
+
+  <main id="main" class="wrap" tabindex="-1">
+    <noscript><p class="notice">Для просмотра заявки включите JavaScript.</p></noscript>
+    <p id="load-error" class="notice" role="alert" hidden></p>
+    <div id="cabinet" hidden>
+      <div class="page-intro">
+        <div>
+          <p class="eyebrow">Кабинет / Детали заявки</p>
+          <h1>Заявка <span id="order-number"></span></h1>
+          <p class="intro-description">Проверьте статус, состав предложения и счёт.</p>
+        </div>
+        <div class="demo-control">
+          <label for="scenario"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg> Демо-сценарий</label>
+          <div class="select-wrap">
+            <select id="scenario" aria-describedby="scenario-help"></select>
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+          </div>
+          <small id="scenario-help">Не меняет данные заявки</small>
+        </div>
+      </div>
+
+      <div class="overview">
+        <section class="panel status-panel" aria-labelledby="status-title">
+          <p class="eyebrow">01 / Статус заявки</p>
+          <h2 id="status-title"></h2>
+          <p id="status-description" class="status-description"></p>
+          <ol id="steps" class="steps" aria-label="Этапы обработки"></ol>
+          <div class="next-action">
+            <svg class="icon" aria-hidden="true"><use href="#i-info"/></svg>
+            <div><strong>Что дальше</strong><p id="next-action"></p></div>
+          </div>
+        </section>
+
+        <section class="panel invoice-panel" aria-labelledby="invoice-title">
+          <div class="invoice-top">
+            <div class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-file"/></svg></div>
+            <span id="payment-status" class="pill"></span>
+          </div>
+          <div>
+            <p class="eyebrow">02 / Стоимость и оплата</p>
+            <h2 id="invoice-title"></h2>
+            <p id="invoice-total" class="invoice-total"></p>
+            <p id="invoice-description" class="muted"></p>
+          </div>
+          <div class="invoice-bottom">
+            <a id="invoice-download" class="button" hidden download>
+              <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg> Скачать счёт (PDF)
+            </a>
+            <p id="invoice-unavailable" class="download-unavailable" hidden>Счёт пока недоступен</p>
+            <p id="invoice-note" class="fine-print" hidden></p>
+            <a class="text-link" href="#payer">Реквизиты плательщика</a>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel items-panel" aria-labelledby="items-title">
+        <div class="section-header">
+          <div>
+            <p class="eyebrow">03 / Состав заявки</p>
+            <h2 id="items-title">Товарные позиции</h2>
+            <p class="muted">Сравните товары из заявки с предложением поставщика.</p>
+          </div>
+          <span id="item-count" class="pill count-pill"></span>
+        </div>
+        <table class="items-table" role="table" aria-labelledby="items-title">
+          <thead role="rowgroup"><tr role="row">
+            <th scope="col" role="columnheader">№</th>
+            <th scope="col" role="columnheader">Ваша позиция</th>
+            <th scope="col" role="columnheader">Предложение поставщика</th>
+            <th scope="col" role="columnheader">Кол-во</th>
+            <th scope="col" role="columnheader">Цена за ед.</th>
+            <th scope="col" role="columnheader">Сумма</th>
+            <th scope="col" role="columnheader">Отгрузка</th>
+          </tr></thead>
+          <tbody id="items" role="rowgroup"></tbody>
+        </table>
+        <div class="items-footer">
+          <div class="items-summary"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg><span id="items-summary"></span></div>
+          <div class="items-total"><span>Итого по подобранным</span><strong id="items-total"></strong></div>
+        </div>
+      </section>
+
+      <section id="payer" class="panel payer-panel" aria-labelledby="payer-title" tabindex="-1">
+        <div class="payer-heading">
+          <div class="icon-box"><svg class="icon" aria-hidden="true"><use href="#i-building"/></svg></div>
+          <div><p class="eyebrow">04 / Реквизиты</p><h2 id="payer-title">Плательщик</h2></div>
+        </div>
+        <dl class="payer-details">
+          <div><dt>Организация</dt><dd id="payer-name"></dd></div>
+          <div><dt>ИНН</dt><dd id="payer-inn"></dd></div>
+          <div><dt>КПП</dt><dd id="payer-kpp"></dd></div>
+          <div><dt>Адрес</dt><dd id="payer-address"></dd></div>
+          <div><dt>Электронная почта</dt><dd id="payer-email"></dd></div>
+        </dl>
+        <p id="payer-note" class="fine-print"></p>
+      </section>
+    </div>
+    <p id="announcement" class="visually-hidden" role="status"></p>
+  </main>
+
+  <footer class="wrap site-footer"><span>Кабинет покупателя</span><span>Прототип · Вымышленные данные</span></footer>
+
+  <template id="item-row">
+    <tr role="row">
+      <td role="cell" class="row-number" data-field="id"></td>
+      <th scope="row" role="rowheader" class="client-name"><span class="mobile-label" aria-hidden="true">Ваша позиция</span><span data-field="clientName"></span></th>
+      <td role="cell" class="supplier"><span class="mobile-label" aria-hidden="true">Предложение поставщика</span><span data-field="supplierName"></span><small data-field="supplierSku"></small></td>
+      <td role="cell" class="amount"><span class="mobile-label" aria-hidden="true">Кол-во</span><span data-field="quantity"></span></td>
+      <td role="cell" class="amount"><span class="mobile-label" aria-hidden="true">Цена за ед.</span><span data-field="price"></span></td>
+      <td role="cell" class="amount line-total"><span class="mobile-label" aria-hidden="true">Сумма</span><span data-field="total"></span></td>
+      <td role="cell" class="eta"><span class="mobile-label" aria-hidden="true">Отгрузка</span><span data-field="eta"></span></td>
+    </tr>
+  </template>
+</body>
+</html>
